@@ -626,7 +626,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
           <div><dt>Latest total cross-post payout</dt><dd id="latest-cross-post-payout"></dd></div>
           <div><dt>Remaining cross-post payout</dt><dd id="remaining-cross-post-payout"></dd></div>
         </dl>
-        <p class="cross-post-terms"><strong>Cross-post bonuses are paid only after you complete your TikTok cycle.</strong></p>
+        <p class="cross-post-terms"><strong id="cross-post-payment-status"></strong> Cross-post bonuses follow the S$600 TikTok payout schedule.</p>
         <div class="bonus-footer">
           <p>Keep your accounts public, tag the same Shopee products, and submit each batch of 10 for review.</p>
           <a class="primary-button" href="https://forms.gle/oX1Zh9E4N9xDVsrA9" target="_blank" rel="noopener noreferrer">Submit Cross-posting Form <span aria-hidden="true">↗</span></a>
@@ -703,6 +703,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
       return (amount < 0 ? "−S$" : "S$") + absolute;
     }
     const unavailableNotice = document.querySelector("#cross-posts-unavailable");
+    const crossPostPaymentStatus = document.querySelector("#cross-post-payment-status");
 
     function clearError() {
       error.hidden = true;
@@ -748,8 +749,8 @@ section[id], details[id] { scroll-margin-top: 82px; }
 
       const bonus = document.querySelector("#cross-posts");
       const counts = progress.crossPosts;
-      const hasInstagram = counts?.instagram > 0;
-      const hasFacebook = counts?.facebook > 0;
+      const hasInstagram = counts?.showInstagram ?? (counts?.instagram > 0);
+      const hasFacebook = counts?.showFacebook ?? (counts?.facebook > 0);
       bonus.hidden = !hasInstagram && !hasFacebook;
       instagramPlatform.hidden = !hasInstagram;
       facebookPlatform.hidden = !hasFacebook;
@@ -757,6 +758,14 @@ section[id], details[id] { scroll-margin-top: 82px; }
       crossPostsUpdated.textContent = bonus.hidden ? "" : (counts.lastUpdated || "Unavailable");
       latestCrossPostPayout.textContent = bonus.hidden ? "" : formatPayout(counts.latestPayout);
       remainingCrossPostPayout.textContent = bonus.hidden ? "" : formatPayout(counts.remainingPayout);
+      crossPostPaymentStatus.textContent = "";
+      if (!bonus.hidden && Number.isFinite(counts.remainingPayout)) {
+        if (counts.paymentDue) {
+          crossPostPaymentStatus.textContent = "Cross-post payment due.";
+        } else if (counts.remainingPayout > 0 && counts.paymentDue === false) {
+          crossPostPaymentStatus.textContent = "Cross-post payment is not due yet.";
+        }
+      }
       unavailableNotice.hidden = !progress.crossPostsUnavailable;
       document.querySelector("#instagram-count").textContent = hasInstagram ? counts.instagram : "";
       document.querySelector("#facebook-count").textContent = hasFacebook ? counts.facebook : "";
@@ -820,6 +829,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
       crossPostsUpdated.textContent = "";
       latestCrossPostPayout.textContent = "";
       remainingCrossPostPayout.textContent = "";
+      crossPostPaymentStatus.textContent = "";
       lookup.hidden = false;
       homeGuide.hidden = false;
       form.reset();
