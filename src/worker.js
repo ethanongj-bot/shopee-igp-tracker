@@ -38,11 +38,13 @@ export function createWorker(sheetsForRequest) {
         return json({ status: "invalidRequest" }, 415);
       }
 
+      let stage = "rate limiting";
       try {
         const key = request.headers.get("CF-Connecting-IP") || "local";
         const rate = await env.LOOKUP_LIMIT.limit({ key });
         if (!rate.success) return json({ status: "rateLimited" }, 429, { "Retry-After": "60" });
 
+        stage = "reading the request";
         let input;
         try {
           input = await readInput(request);
@@ -51,8 +53,25 @@ export function createWorker(sheetsForRequest) {
         }
         const pair = normalizePair(input?.affiliateId, input?.email);
         if (!pair) return json(noMatch);
+        stage = "reading Google Sheets";
         return json(await lookupProgress(sheetsForRequest(env), pair));
-      } catch {
+      } catch (error) {
+        const knownErrors = [
+          "Google Sheets access is not configured.",
+          "Google authentication failed.",
+          "Google Sheets request failed.",
+          "Invalid Google token response.",
+          "Tracker columns have changed.",
+          "Tracker row is incomplete."
+        ];
+        console.error("Progress lookup failed", {
+          stage,
+          errorType: error instanceof Error ? error.name : "unknown",
+          reason: knownErrors.includes(error?.message) ? error.message : "See error type",
+          googleSecretPresent: Boolean(env.GOOGLE_SERVICE_ACCOUNT),
+          trackerSheetIdPresent: Boolean(env.TRACKER_SHEET_ID),
+          rateLimiterPresent: Boolean(env.LOOKUP_LIMIT)
+        });
         return json({ status: "unavailable" }, 503);
       }
     }
