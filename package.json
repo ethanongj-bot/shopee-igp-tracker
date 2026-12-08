@@ -1,0 +1,13 @@
+{
+  "name": "shopee-igp-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "import": "node tools/import-page.mjs",
+    "preview": "wrangler dev --config wrangler.preview.jsonc --ip 127.0.0.1",
+    "deploy": "node tools/deploy.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}
