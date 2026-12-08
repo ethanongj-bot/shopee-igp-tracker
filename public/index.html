@@ -448,6 +448,23 @@ section[id], details[id] { scroll-margin-top: 82px; }
 @media(prefers-reduced-motion: reduce) {
   #lookup-submit, #lookup-submit span, .programme-card, .programme-card::after { transition: none; }
 }
+
+    /* Hero tilt and scroll reveal */
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .hero-tilt-target > .hero {
+        transform: perspective(1200px) rotateX(var(--hero-tilt-x, 0deg)) rotateY(var(--hero-tilt-y, 0deg));
+        transition: transform 220ms ease-out;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      [data-scroll-reveal] {
+        transition: opacity 380ms ease-out, translate 380ms ease-out;
+      }
+      [data-scroll-reveal="pending"]:not(:focus-within) {
+        opacity: 0;
+        translate: 0 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -466,6 +483,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
   </header>
 
   <main class="shell">
+    <div class="hero-tilt-target">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-content">
         <div class="hero-brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAllBMVEUAAADvUCjvTi7tTS3uTS7uTS3uTS3uTC7tTS3vUCDuTS3vTi7sTS3uTS3vUCrqSirtTSztTSvuTCzuTCzsTC3vUDDvUDDvQDDsTC3tTCztTCzvTC3rTCzuTi7tTizuTSzuTC3tSyvtTSvsTSruTS3vTi7sSi3vTCznUCjqUCrtTC3vUDDrTCzvTS3tTS7vSirvTS3vTC5YNyRoAAAAMnRSTlMAIG+f3+//z68Qv19g3zAwr5+/z1AQIBCgkIBQQM+Av79wcGCwf2BAIDCgMJCfcDBPfytKD8EAAAMHSURBVHgB1diFdqxADIDhzNIETQUWtlB3t/d/uduhOgeYcDfTK9/xCj8eAOYzi2gDiTBOFgaCSxcZfRPnEFaB5CIOmTAZjcgMBLLJNIq3IIicPvH2zk5Z0accAljSu2pRQ68pOGDBIPXQWdZHAtV7yTD1yhocTUI9XoHOLvVaGOiol4DK3vvyPe190GCyGEYdvP9SoSALGxjVoPpMisk6hAkdWZniEhb2QY3Ko7Ar7YKOrFZ5iBuYVJOFsCZD1hF4HJNlVHehE/A4JesM1tPKh3BTPAjy9oNPTda55irgGecBa06iasZKIIguNkZQb8MLJ/8mWrn3nPBO3CsyvM45nX94Cy7pB5z9ycCSghrO0qv/PtDQDzD/fQC+oxnKdnn96mZ/cVuFD2DnPOY2hdhAJ4DkVw4n/80tefHg1u9xCGPuWB1wl59e3UdJdL+4SuGdbyOOBoNpUgtWeoH0IcsNWLuzA8fCtg7eBDEy7pxSBPJ++SMvyobJ48EJ3AqnW8rkpwicrzm0OyngTL5jbaATBhP+g4Ez9ylZ+MNjbeBSuMw6xUCTAgyvalYGltJfNqwICFM/g7UKZnaAHqHXaQIN+eTvf3TLNN9KCrjb8G55izQTCAHXBXyoi3KdAJCAc7Dm7yoeBORE6n5S0waGOHqa/1JUgYtpFn4fxvKFceQJ+MWfjU4R8IuMXDgHEKe+fNq2/pGsCFBshJtsC65bmu37F9l9YWKKAfEmi7qAfMO/lV7DFR8TMu8wP9MHaOWbtc8BAsYX2AfXpX4LggfYu+VPswO87XvvOZZGsjz196EbDzcAUJM6cDhxZ8Y7/2M9wLyhzBMTjO/AYnUADbxxZj12NVgvNAUHAfmRpSluSyTiqt2vxQdOHn4jnpQYGHeFwkh20DS8GE0spInpIh+Mngarn9HvBZj8+H4v/Vr6RUZ+53JgBGZJ9CpGEj3IAZ1h4JiC6v58IAn/ZdzVkoI8MYN/H29AvldoVDB0SwHlMNRg+KvAdROsUNUwqmEKoq1hSlEi6SC3+/DdL7MYp0Fnw6xVAAAAAElFTkSuQmCC" alt="" width="24" height="24"><span>Shopee Affiliates</span></div>
@@ -487,6 +505,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
         </div>
       </div>
     </section>
+    </div>
 
     <section id="progress" aria-label="My progress">
     <div class="intro-grid" id="lookup">
@@ -878,6 +897,58 @@ section[id], details[id] { scroll-margin-top: 82px; }
   tiltTarget.addEventListener('pointerleave', resetCard);
 
 })();
+  </script>
+  <script>
+    (() => {
+      const hero = document.querySelector('.hero');
+      const heroTarget = hero.parentElement;
+      const mouseMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+      function resetHeroTilt() {
+        hero.style.removeProperty('--hero-tilt-x');
+        hero.style.removeProperty('--hero-tilt-y');
+      }
+
+      heroTarget.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse' || !mouseMotion.matches) return;
+        const rect = heroTarget.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        hero.style.setProperty('--hero-tilt-x', `${-y * 5}deg`);
+        hero.style.setProperty('--hero-tilt-y', `${x * 6}deg`);
+      });
+      heroTarget.addEventListener('pointerleave', resetHeroTilt);
+      heroTarget.addEventListener('pointercancel', resetHeroTilt);
+      mouseMotion.addEventListener('change', resetHeroTilt);
+
+      if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
+      const targets = document.querySelectorAll('.intro-grid, #home-guide > .card, .programme-details > details');
+
+      function reveal(target) {
+        target.dataset.scrollReveal = 'shown';
+        observer.unobserve(target);
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) reveal(entry.target);
+        }
+      });
+
+      for (const target of targets) {
+        // Leave content already on screen visible, including after scroll restoration.
+        if (target.getBoundingClientRect().top < window.innerHeight) continue;
+        target.dataset.scrollReveal = 'pending';
+        target.addEventListener('focusin', () => reveal(target), { once: true });
+        observer.observe(target);
+      }
+      reduceMotion.addEventListener('change', (event) => {
+        if (!event.matches) return;
+        observer.disconnect();
+        for (const target of targets) delete target.dataset.scrollReveal;
+      });
+    })();
   </script>
 </body>
 </html>
