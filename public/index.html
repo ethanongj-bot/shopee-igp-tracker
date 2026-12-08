@@ -369,6 +369,85 @@
     .jacket-logo-woman{left:27.2%;top:48.4%;transform:translate(-50%,-50%) rotate(-11deg)}
     .jacket-logo-man{left:78.6%;top:39.4%;transform:translate(-50%,-50%) rotate(10deg)}
     .hero .hero-figure .jacket-logo img{width:75%;height:auto;mask-image:none}
+
+    /* Interaction enhancements */
+.topbar {
+  --collapse: 0;
+  height: 75px;
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  padding-top: calc(10px * var(--collapse));
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+}
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fffcf9;
+  border-bottom: 1px solid var(--stroke);
+  opacity: calc(1 - var(--collapse));
+}
+.topbar .topbar-inner {
+  --glass-alpha: calc(var(--collapse) * .77);
+  width: min(calc(100% - 44px), calc(1184px - 168px * var(--collapse)));
+  min-height: calc(74px - 20px * var(--collapse));
+  padding-inline: calc(23px - 4px * var(--collapse));
+  border: 1px solid rgb(255 237 226 / calc(var(--collapse) * .62));
+  border-radius: calc(19px * var(--collapse));
+  background: rgb(255 247 241 / var(--glass-alpha));
+  backdrop-filter: blur(calc(19px * var(--collapse))) saturate(1.45);
+  box-shadow: 0 9px 32px rgb(42 21 42 / calc(.19 * var(--collapse)));
+  pointer-events: auto;
+}
+.topbar .brand-icon {
+  width: calc(39px - 7px * var(--collapse));
+  height: calc(39px - 7px * var(--collapse));
+  border-radius: calc(12px - 3px * var(--collapse));
+  font-size: calc(23px - 4px * var(--collapse));
+}
+section[id], details[id] { scroll-margin-top: 82px; }
+.magnetic-target { position: relative; display: grid; min-width: 0; }
+#lookup-submit {
+  transform: translate(var(--magnetic-x, 0px), var(--magnetic-y, 0px));
+  transition: transform 180ms cubic-bezier(.2,.82,.28,1), background 180ms, box-shadow 180ms;
+}
+#lookup-submit span { transition: transform 180ms ease; }
+#lookup-submit[data-magnetic] { background: #4a2c50; box-shadow: 0 7px 17px #42244835; }
+#lookup-submit[data-magnetic] span { transform: translateX(3px); }
+.programme-tilt-target { display: grid; min-width: 0; perspective: 800px; }
+.programme-card {
+  position: relative;
+  isolation: isolate;
+  transform: translateY(var(--lift, 0px)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 200ms cubic-bezier(.2,.8,.3,1), box-shadow 200ms ease;
+}
+.programme-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: radial-gradient(ellipse at var(--spot-x, 50%) var(--spot-y, 50%), #fffaf4 0%, #fffaf400 66%);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.programme-card[data-tilt] { box-shadow: 0 16px 29px -13px #a7513148; }
+.programme-card[data-tilt]::after { opacity: 1; }
+@media (max-width: 720px) {
+  .topbar { height: 64px; }
+  .topbar .topbar-inner {
+    width: calc(100% - 24px);
+    min-height: calc(63px - 14px * var(--collapse));
+    padding-inline: 14px;
+  }
+}
+@media(prefers-reduced-motion: reduce) {
+  #lookup-submit, #lookup-submit span, .programme-card, .programme-card::after { transition: none; }
+}
   </style>
 </head>
 <body>
@@ -424,12 +503,13 @@
               <label for="affiliate-email">Email address</label>
               <input id="affiliate-email" name="affiliate-email" type="email" autocomplete="email" aria-describedby="error" placeholder="you@example.com" maxlength="254" required>
             </div>
-            <button class="primary-button" id="lookup-submit" type="submit">Check progress <span aria-hidden="true">→</span></button>
+            <div class="magnetic-target"><button class="primary-button" id="lookup-submit" type="submit">Check progress <span aria-hidden="true">→</span></button></div>
           </div>
           <p class="error" id="error" role="status" hidden></p>
         </form>
       </section>
-      <section class="programme-card card" aria-labelledby="at-a-glance">
+      <div class="programme-tilt-target">
+        <section class="programme-card card" aria-labelledby="at-a-glance">
         <h2 id="at-a-glance">Programme at a glance</h2>
         <dl class="programme-metrics">
           <div><dt>30</dt><dd>Qualifying TikTok videos</dd></div>
@@ -437,6 +517,7 @@
         </dl>
         <p class="programme-notice">For selected Shopee Affiliates who complete their videos within their programme cycle.</p>
       </section>
+      </div>
     </div>
 
     <section class="home-guide" id="home-guide" aria-label="Getting started with the TikTok programme">
@@ -734,6 +815,69 @@
         section.scrollIntoView();
       });
     });
+  </script>
+  <script>
+(() => {
+  const nav = document.querySelector('.topbar');
+  const button = document.querySelector('#lookup-submit');
+  const card = document.querySelector('.programme-card');
+  const magneticTarget = document.querySelector('.magnetic-target');
+  const tiltTarget = document.querySelector('.programme-tilt-target');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (value) => Math.max(-1, Math.min(1, value));
+
+  function updateNav() {
+    const scroll = window.scrollY;
+    const collapse = reduceMotion.matches ? Number(scroll > 56) : Math.min(1, scroll / 115);
+    nav.style.setProperty('--collapse', collapse);
+  }
+
+  function resetButton() {
+    button.removeAttribute('data-magnetic');
+    button.style.removeProperty('--magnetic-x');
+    button.style.removeProperty('--magnetic-y');
+  }
+
+  function resetCard() {
+    card.removeAttribute('data-tilt');
+    for (const key of ['--tilt-x','--tilt-y','--lift','--spot-x','--spot-y']) card.style.removeProperty(key);
+  }
+
+  window.addEventListener('scroll', updateNav, { passive: true });
+  reduceMotion.addEventListener('change', () => {
+    resetButton();
+    resetCard();
+    updateNav();
+  });
+  updateNav();
+
+  magneticTarget.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || reduceMotion.matches || button.disabled) return;
+    const rect = magneticTarget.getBoundingClientRect();
+    const x = clamp((event.clientX - rect.left - rect.width / 2) / (rect.width / 2));
+    const y = clamp((event.clientY - rect.top - rect.height / 2) / (rect.height / 2));
+    button.style.setProperty('--magnetic-x', `${x * 10}px`);
+    button.style.setProperty('--magnetic-y', `${y * 6}px`);
+    button.setAttribute('data-magnetic', '');
+  });
+  magneticTarget.addEventListener('pointerleave', resetButton);
+  button.addEventListener('blur', resetButton);
+
+  tiltTarget.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
+    const rect = tiltTarget.getBoundingClientRect();
+    const x = clamp((event.clientX - rect.left - rect.width / 2) / (rect.width / 2));
+    const y = clamp((event.clientY - rect.top - rect.height / 2) / (rect.height / 2));
+    card.style.setProperty('--tilt-x', `${-y * 6}deg`);
+    card.style.setProperty('--tilt-y', `${x * 7}deg`);
+    card.style.setProperty('--lift', '-3px');
+    card.style.setProperty('--spot-x', `${50 + x * 50}%`);
+    card.style.setProperty('--spot-y', `${50 + y * 50}%`);
+    card.setAttribute('data-tilt', '');
+  });
+  tiltTarget.addEventListener('pointerleave', resetCard);
+
+})();
   </script>
 </body>
 </html>
