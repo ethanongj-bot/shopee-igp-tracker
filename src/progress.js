@@ -1,8 +1,8 @@
 const trackerFields = [
-  [0, "Affiliate ID"], [4, "Email"], [7, "Cycle No."], [9, "Deadline"],
+  [0, "Affiliate ID"], [4, "Email"], [6, "Total Valid Posts"], [7, "Cycle No."], [9, "Deadline"],
   [10, "Posts in Cycle"], [11, "Posts Left"], [13, "Payment?"],
   [19, "Instagram Cross-Post"], [20, "Facebook Cross-Post"],
-  [23, "Latest Total Cross-Post Payout ($)"], [24, "Remaining $ of Cross-Posts to Payout"]
+  [23, "Latest Total Cross-Post Payout ($)"]
 ];
 const submissionHeaders = ["Affiliate ID", "Cross-posted to FB Videos", "Cross-posted to IG Videos"];
 const singaporeDate = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -47,32 +47,52 @@ async function refreshLabel(sheets) {
   }
 }
 
-async function crossPostCounts(row, id, sheets) {
-  const trackedInstagram = postCount(row[19]) ?? 0;
-  const trackedFacebook = postCount(row[20]) ?? 0;
-  if (!trackedInstagram && !trackedFacebook) return null;
+function confirmedCount(value) {
+  if (!cell(value)) return 0;
+  const count = postCount(value);
+  if (count === null) throw new Error("Invalid cross-post count.");
+  return count;
+}
 
+function remainingCrossPostPayout(row, instagram, facebook, latestPayout) {
+  const totalValidPosts = postCount(row[6]);
+  const cycle = postCount(row[7]);
+  if (totalValidPosts === null || !cycle || (cell(row[23]) && latestPayout === null)) return null;
+
+  // Use the master sheet's Column X limits and batch size with the verified counts.
+  const platformCap = Math.min(30 * cycle, totalValidPosts);
+  const eligiblePosts = Math.min(instagram, platformCap) + Math.min(facebook, platformCap);
+  const earned = Math.floor(eligiblePosts / 10) * 100;
+  return Math.max(0, earned - (latestPayout ?? 0));
+}
+
+async function crossPostCounts(row, id, paymentDue, sheets) {
   const entries = await sheets.submissions();
   const headers = entries[0];
   if (!headers || submissionHeaders.some((label, index) => cell(headers[index]) !== label)) {
     throw new Error("Cross-post submission columns have changed.");
   }
 
-  let instagram = 0;
-  let facebook = 0;
+  let submittedInstagram = 0;
+  let submittedFacebook = 0;
   for (const [affiliateId, fb, ig] of entries.slice(1)) {
     if (cell(affiliateId) !== id) continue;
-    const fbCount = cell(fb) ? postCount(fb) : 0;
-    const igCount = cell(ig) ? postCount(ig) : 0;
-    if (fbCount === null || igCount === null) throw new Error("Invalid cross-post submission count.");
-    facebook = Math.min(trackedFacebook, facebook + fbCount);
-    instagram = Math.min(trackedInstagram, instagram + igCount);
+    submittedFacebook += confirmedCount(fb);
+    submittedInstagram += confirmedCount(ig);
   }
-  if (!instagram && !facebook) return null;
+  const trackedInstagram = confirmedCount(row[19]);
+  const trackedFacebook = confirmedCount(row[20]);
+  const showInstagram = submittedInstagram > 0 || trackedInstagram > 0;
+  const showFacebook = submittedFacebook > 0 || trackedFacebook > 0;
+  if (!showInstagram && !showFacebook) return null;
 
+  const instagram = Math.min(submittedInstagram, trackedInstagram);
+  const facebook = Math.min(submittedFacebook, trackedFacebook);
+  const latestPayout = payoutAmount(row[23]);
+  const remainingPayout = remainingCrossPostPayout(row, instagram, facebook, latestPayout);
   return {
-    instagram, facebook, lastUpdated: await refreshLabel(sheets),
-    latestPayout: payoutAmount(row[23]), remainingPayout: payoutAmount(row[24])
+    instagram, facebook, showInstagram, showFacebook, lastUpdated: await refreshLabel(sheets),
+    latestPayout, remainingPayout, paymentDue: paymentDue && remainingPayout > 0
   };
 }
 
@@ -99,13 +119,14 @@ export async function lookupProgress(sheets, { id, address }) {
     throw new Error("Tracker row is incomplete.");
   }
 
-  const [lastUpdated, crossPosts] = await Promise.allSettled([sheets.overview(), crossPostCounts(match, id, sheets)]);
+  const paymentDue = cell(match[13]).toLowerCase() === "payment due";
+  const [lastUpdated, crossPosts] = await Promise.allSettled([sheets.overview(), crossPostCounts(match, id, paymentDue, sheets)]);
   return {
     status: "ok",
     lastUpdated: lastUpdated.status === "fulfilled" ? cell(lastUpdated.value) : "",
     progress: {
       cycle, deadline, posts, postsLeft,
-      paymentDue: cell(match[13]).toLowerCase() === "payment due",
+      paymentDue,
       crossPosts: crossPosts.status === "fulfilled" ? crossPosts.value : null,
       crossPostsUnavailable: crossPosts.status === "rejected"
     }
