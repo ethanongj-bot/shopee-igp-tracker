@@ -482,7 +482,11 @@ section[id], details[id] { scroll-margin-top: 82px; }
     .dashboard-header .account-id{color:#dfd1e0;overflow-wrap:anywhere}
     .dashboard-header .account-id strong{color:#fff8f4}
     .dashboard-header .text-button{color:#ffc1ad}
-    .current-cycle-chip{font-size:13px;padding:6px 12px}
+    .current-cycle-chip{font:800 22px/1.15 var(--display);padding:8px 16px}
+    @media(max-width:480px){
+      .current-cycle-chip{font-size:18px;padding:7px 5px}
+      .progress-card .card-heading{flex-wrap:wrap;gap:6px}
+    }
     .participation-status{margin-top:16px;padding:16px 18px;border:1px solid #ead6ca;border-radius:12px;background:#fff8f1}
     .participation-status h3{font-size:17px;line-height:1.3;color:#593525}
     .participation-total{display:flex;align-items:baseline;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}
@@ -825,7 +829,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
       const currentCycle = Number(progress.cycle);
       const hasValidCycle = Number.isSafeInteger(currentCycle) && currentCycle > 0;
       const noNewCycle = progress.notEligibleNextCycle === true;
-      document.querySelector("#cycle").textContent = hasValidCycle ? `Current cycle ${currentCycle}` : "Current cycle";
+      document.querySelector("#cycle").textContent = hasValidCycle ? `Current Cycle: ${currentCycle}` : "Current Cycle";
       document.querySelector("#cycle").hidden = noNewCycle;
       document.querySelector("#cycle-ineligible").hidden = !noNewCycle;
       document.querySelector("#cycle-overview").hidden = noNewCycle;
