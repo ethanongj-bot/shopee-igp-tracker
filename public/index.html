@@ -419,13 +419,13 @@ section[id], details[id] { scroll-margin-top: 82px; }
 #lookup-submit[data-magnetic] { background: #4a2c50; box-shadow: 0 7px 17px #42244835; }
 #lookup-submit[data-magnetic] span { transform: translateX(3px); }
 .programme-tilt-target { display: grid; min-width: 0; perspective: 800px; }
-.programme-card {
+.programme-tilt-target > .card {
   position: relative;
   isolation: isolate;
   transform: translateY(var(--lift, 0px)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 200ms cubic-bezier(.2,.8,.3,1), box-shadow 200ms ease;
 }
-.programme-card::after {
+.programme-tilt-target > .card::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -435,8 +435,8 @@ section[id], details[id] { scroll-margin-top: 82px; }
   opacity: 0;
   transition: opacity 200ms ease;
 }
-.programme-card[data-tilt] { box-shadow: 0 16px 29px -13px #a7513148; }
-.programme-card[data-tilt]::after { opacity: 1; }
+.programme-tilt-target > .card[data-tilt] { box-shadow: 0 16px 29px -13px #a7513148; }
+.programme-tilt-target > .card[data-tilt]::after { opacity: 1; }
 @media (max-width: 720px) {
   .topbar { height: 64px; }
   .topbar .topbar-inner {
@@ -446,7 +446,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
   }
 }
 @media(prefers-reduced-motion: reduce) {
-  #lookup-submit, #lookup-submit span, .programme-card, .programme-card::after { transition: none; }
+  #lookup-submit, #lookup-submit span, .programme-tilt-target > .card, .programme-tilt-target > .card::after { transition: none; }
 }
 
     /* Hero tilt and scroll reveal */
@@ -465,6 +465,45 @@ section[id], details[id] { scroll-margin-top: 82px; }
         translate: 0 12px;
       }
     }
+    /* Member home and creator dashboard */
+    .hero{min-height:357px}
+    .hero h1{font-size:clamp(47px,6vw,78px)}
+    .home-guide.programme-tilt-target{grid-template-columns:minmax(0,1fr);margin-top:16px}
+    .tracker-intro{margin-top:5px;color:var(--muted);font-size:14px}
+    .tracker-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0 0;padding:0;list-style:none}
+    .tracker-features li{padding:13px 14px;background:#fff8f3;border:1px solid #f0e2da;border-top:2px solid #eda68f;border-radius:12px}
+    .tracker-features h3{font-size:14px;font-weight:800}
+    .tracker-features p{margin-top:4px;color:var(--muted);font-size:13px}
+    .dashboard-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;margin-bottom:16px;padding:25px 28px;border-radius:20px;color:#fff8f4;background:radial-gradient(ellipse at 90% 0%,#512b44,transparent 62%),#282033}
+    .dashboard-eyebrow{margin-bottom:4px;color:#ffad90;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .dashboard-header h1{font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-.05em;overflow-wrap:anywhere}
+    .dashboard-header h1:focus-visible{outline-color:#ffad90}
+    .dashboard-meta{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-top:9px}
+    .dashboard-header .account-id{color:#dfd1e0;overflow-wrap:anywhere}
+    .dashboard-header .account-id strong{color:#fff8f4}
+    .dashboard-header .text-button{color:#ffc1ad}
+    .cycle-mark{display:grid;justify-items:center;align-content:center;gap:1px;min-width:120px;padding:11px 15px;border:1px solid #bf7e796f;border-radius:14px;background:#bc6c6c22;color:#ffbb9f}
+    .cycle-mark span{font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
+    .cycle-mark strong{font:760 clamp(45px,6vw,69px)/.97 var(--display);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+    .dashboard-faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin-top:14px}
+    .dashboard-faq .faq-heading{grid-column:1/-1;margin-bottom:3px}
+    .faq-heading h2{font-size:24px;line-height:1.14;letter-spacing:-.035em}
+    .faq-heading p{padding:4px 0 0}
+    .dashboard-faq details{margin-top:0}
+    .dashboard-faq summary{font-size:14px;color:var(--ink)}
+    .dashboard-faq details p{font-size:13px}
+    @media(max-width:720px){
+      .tracker-features,.dashboard-faq{grid-template-columns:1fr;gap:8px}
+      .hero{min-height:0;padding:22px 20px 8px}
+      .hero h1{font-size:clamp(40px,10.5vw,64px)}
+      .hero-art{margin-top:4px}
+      .hero-figure{width:min(76%,240px)}
+      .lookup-row .primary-button{width:100%}
+      .dashboard-header{padding:17px 15px;gap:10px;border-radius:16px}
+      .dashboard-header h1{font-size:clamp(27px,7.7vw,44px)}
+      .cycle-mark{min-width:80px;padding:8px 7px}
+      .cycle-mark span{font-size:9px;letter-spacing:.045em}
+    }
   </style>
 </head>
 <body>
@@ -476,19 +515,19 @@ section[id], details[id] { scroll-margin-top: 82px; }
       </a>
       <nav aria-label="Page">
         <a href="#progress" aria-current="page">My progress</a>
-        <a href="#programme-details">Programme details</a>
+        <a href="#programme-details" id="details-nav">Programme details</a>
         <a href="#help">Help</a>
       </nav>
     </div>
   </header>
 
   <main class="shell">
-    <div class="hero-tilt-target">
+    <div class="hero-tilt-target" id="home-hero">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-content">
         <div class="hero-brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAllBMVEUAAADvUCjvTi7tTS3uTS7uTS3uTS3uTC7tTS3vUCDuTS3vTi7sTS3uTS3vUCrqSirtTSztTSvuTCzuTCzsTC3vUDDvUDDvQDDsTC3tTCztTCzvTC3rTCzuTi7tTizuTSzuTC3tSyvtTSvsTSruTS3vTi7sSi3vTCznUCjqUCrtTC3vUDDrTCzvTS3tTS7vSirvTS3vTC5YNyRoAAAAMnRSTlMAIG+f3+//z68Qv19g3zAwr5+/z1AQIBCgkIBQQM+Av79wcGCwf2BAIDCgMJCfcDBPfytKD8EAAAMHSURBVHgB1diFdqxADIDhzNIETQUWtlB3t/d/uduhOgeYcDfTK9/xCj8eAOYzi2gDiTBOFgaCSxcZfRPnEFaB5CIOmTAZjcgMBLLJNIq3IIicPvH2zk5Z0accAljSu2pRQ68pOGDBIPXQWdZHAtV7yTD1yhocTUI9XoHOLvVaGOiol4DK3vvyPe190GCyGEYdvP9SoSALGxjVoPpMisk6hAkdWZniEhb2QY3Ko7Ar7YKOrFZ5iBuYVJOFsCZD1hF4HJNlVHehE/A4JesM1tPKh3BTPAjy9oNPTda55irgGecBa06iasZKIIguNkZQb8MLJ/8mWrn3nPBO3CsyvM45nX94Cy7pB5z9ycCSghrO0qv/PtDQDzD/fQC+oxnKdnn96mZ/cVuFD2DnPOY2hdhAJ4DkVw4n/80tefHg1u9xCGPuWB1wl59e3UdJdL+4SuGdbyOOBoNpUgtWeoH0IcsNWLuzA8fCtg7eBDEy7pxSBPJ++SMvyobJ48EJ3AqnW8rkpwicrzm0OyngTL5jbaATBhP+g4Ez9ylZ+MNjbeBSuMw6xUCTAgyvalYGltJfNqwICFM/g7UKZnaAHqHXaQIN+eTvf3TLNN9KCrjb8G55izQTCAHXBXyoi3KdAJCAc7Dm7yoeBORE6n5S0waGOHqa/1JUgYtpFn4fxvKFceQJ+MWfjU4R8IuMXDgHEKe+fNq2/pGsCFBshJtsC65bmu37F9l9YWKKAfEmi7qAfMO/lV7DFR8TMu8wP9MHaOWbtc8BAsYX2AfXpX4LggfYu+VPswO87XvvOZZGsjz196EbDzcAUJM6cDhxZ8Y7/2M9wLyhzBMTjO/AYnUADbxxZj12NVgvNAUHAfmRpSluSyTiqt2vxQdOHn4jnpQYGHeFwkh20DS8GE0spInpIh+Mngarn9HvBZj8+H4v/Vr6RUZ+53JgBGZJ9CpGEj3IAZ1h4JiC6v58IAn/ZdzVkoI8MYN/H29AvldoVDB0SwHlMNRg+KvAdROsUNUwqmEKoq1hSlEi6SC3+/DdL7MYp0Fnw6xVAAAAAElFTkSuQmCC" alt="" width="24" height="24"><span>Shopee Affiliates</span></div>
         <h1 id="page-title">Your TikTok <span>IGP Progress.</span></h1>
-        <p>Check your cycle deadline, post count, and payment status.</p>
+        <p>Track your videos, cycle deadline, and payouts in one place.</p>
         <div class="hero-actions">
           <a class="primary-button hero-cta" href="#progress">Track my progress <span aria-hidden="true">→</span></a>
         </div>
@@ -534,40 +573,34 @@ section[id], details[id] { scroll-margin-top: 82px; }
           <div><dt>30</dt><dd>Qualifying TikTok videos</dd></div>
           <div><dt>S$600</dt><dd>Completion reward</dd></div>
         </dl>
-        <p class="programme-notice">For selected Shopee Affiliates who complete their videos within their programme cycle.</p>
+        <p class="programme-notice">Submit all 30 qualifying videos by your cycle deadline.</p>
       </section>
       </div>
     </div>
 
-    <section class="home-guide" id="home-guide" aria-label="Getting started with the TikTok programme">
-      <section class="card steps-card" aria-labelledby="steps-title">
-        <h2 id="steps-title">How the programme works</h2>
-        <ol class="steps-list">
-          <li><span aria-hidden="true">1</span><div><h3>Check the content brief</h3><p>Look up which videos and tagged Shopee products qualify.</p><a class="inline-link" href="https://drive.google.com/file/d/1qk1DYcLY8GCqD6Kr0TjpaKvhpaNOd79J/view" target="_blank" rel="noopener noreferrer">Read the content brief <span aria-hidden="true">↗</span></a></div></li>
-          <li><span aria-hidden="true">2</span><div><h3>Submit through TikTok One</h3><p>Submit all 30 qualifying videos by the cycle deadline shown in your dashboard.</p><a class="inline-link" href="https://www.tiktok.com/t/ZS9kLRyDDpAmS-RF1xp/#linkSource=DirectLink" target="_blank" rel="noopener noreferrer">Open TikTok One <span aria-hidden="true">↗</span></a></div></li>
-          <li><span aria-hidden="true">3</span><div><h3>Check progress and payout</h3><p>Look up your post count and payment status with your Affiliate ID and programme email.</p></div></li>
-        </ol>
-      </section>
-      <section class="card eligibility-card" aria-labelledby="eligibility-title">
-        <h2 id="eligibility-title">TikTok eligibility</h2>
-        <ul class="eligibility-list">
-          <li>Be a Shopee Affiliate</li>
-          <li>Be at least 18 years old</li>
-          <li>Have more than 1,000 TikTok followers</li>
-          <li>Have no violations flagged on your TikTok account</li>
+    <div class="home-guide programme-tilt-target" id="home-guide">
+      <section class="card tracker-card" aria-labelledby="tracker-title">
+        <h2 id="tracker-title">What this tracker shows</h2>
+        <p class="tracker-intro">Look up your dashboard to see what’s counted, what’s left, and what’s due.</p>
+        <ul class="tracker-features">
+          <li><h3>TikTok progress</h3><p>See your current cycle, deadline, and how many qualifying videos count toward your goal of 30.</p></li>
+          <li><h3>Payout status</h3><p>Check whether your S$600 TikTok reward is due.</p></li>
         </ul>
-        <p>Shopee confirms selected creators by email.</p>
-        <a class="inline-link" href="https://shopee.sg/m/incomeguaranteed" target="_blank" rel="noopener noreferrer">Official programme details <span aria-hidden="true">↗</span></a>
       </section>
-    </section>
+    </div>
 
     <section id="dashboard" aria-label="Creator dashboard" hidden>
-      <div class="account">
-        <div class="account-info">
-          <span class="account-id">Affiliate ID <strong id="display-id"></strong></span>
+      <header class="dashboard-header">
+        <div>
+          <p class="dashboard-eyebrow">Creator dashboard</p>
+          <h1 id="dashboard-greeting" tabindex="-1"></h1>
+          <div class="dashboard-meta">
+            <span class="account-id">Affiliate ID <strong id="display-id"></strong></span>
+            <button class="text-button" type="button" id="switch-id">New lookup <span aria-hidden="true">↗</span></button>
+          </div>
         </div>
-        <button class="text-button" type="button" id="switch-id">New lookup <span aria-hidden="true">↗</span></button>
-      </div>
+        <div class="cycle-mark"><span>Cycle number</span><strong id="cycle"></strong></div>
+      </header>
 
       <section class="payment-alert" id="payment-due" aria-labelledby="payment-title" hidden>
         <span class="alert-mark" aria-hidden="true">!</span>
@@ -583,8 +616,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
 
       <section class="card progress-card" aria-labelledby="video-title">
         <div class="card-heading">
-          <h2 id="video-title" tabindex="-1">TikTok videos</h2>
-          <span class="chip neutral" id="cycle"></span>
+          <h2 id="video-title">TikTok videos</h2>
         </div>
         <p class="section-freshness"><i class="freshness-clock" aria-hidden="true"></i><span>TikTok last updated</span><strong id="tiktok-updated"></strong></p>
         <div class="progress-overview">
@@ -637,17 +669,42 @@ section[id], details[id] { scroll-margin-top: 82px; }
     </section>
 
     <section class="programme-details" id="programme-details" aria-label="Programme details">
+      <header class="faq-heading" hidden><h2>Frequently asked questions</h2><p>Quick answers about submissions, tracking, and payouts.</p></header>
       <details>
         <summary>Which videos count?</summary>
-        <p>Submit your 30 TikTok videos through the TikTok One Campaign by your cycle deadline. Check the content brief for eligibility. If a video features several products, submit one main product link.</p>
+        <p>Submit 30 qualifying videos through the TikTok One Campaign by your cycle deadline. Check the <a href="https://drive.google.com/file/d/1qk1DYcLY8GCqD6Kr0TjpaKvhpaNOd79J/view" target="_blank" rel="noopener noreferrer">content brief</a> for what qualifies. If a video features several products, submit one main product link.</p>
       </details>
-      <details>
-        <summary>Can I earn commissions or have my posts boosted?</summary>
-        <p>You can earn affiliate commissions on qualifying orders. In the Shopee Affiliate Portal, add <strong>AFFTTO</strong> under <strong>Sub ID 1</strong> when creating your link. Shopee can also boost eligible videos after internal review.</p>
+      <details data-dashboard-only hidden>
+        <summary>How do I upload multiple videos?</summary>
+        <p>Open your TikTok One submission link again each time you want to submit another video.</p>
+      </details>
+      <details data-dashboard-only hidden>
+        <summary>Do I need to upload one video a day?</summary>
+        <p>No. Submit all 30 qualifying videos by your cycle deadline. The team tries to space out approved posts, but some may go live close together.</p>
+      </details>
+      <details data-dashboard-only hidden>
+        <summary>Why is my video taking a few days to be approved?</summary>
+        <p>The team reviews a high volume of submissions. Reviews may take longer on Mondays or after public holidays.</p>
+      </details>
+      <details data-dashboard-only hidden>
+        <summary>Where can I see my video count?</summary>
+        <p>Check the TikTok videos card above and note its last-updated date. Keep your own count of submissions too, especially for recent videos still under review.</p>
+      </details>
+      <details data-dashboard-only hidden>
+        <summary>What if I can’t meet my deadline?</summary>
+        <p>Reply to your programme email or ask the programme team in your Telegram channel for help.</p>
       </details>
       <details id="payout-details">
-        <summary>How does payout work?</summary>
-        <p>The team sends a confirmation email on the Tuesday after payment is marked due. If your payment details are valid and there are no discrepancies, processing starts within two weeks. Payout is estimated within 3–4 weeks of that email by bank transfer. You can check <a href="https://affiliate.shopee.sg/payment/billing" target="_blank" rel="noopener noreferrer">Payment &amp; Billing</a> in the Affiliate Portal.</p>
+        <summary>How long does payout take?</summary>
+        <p>The team sends a confirmation email on the Tuesday after payment is marked due. If your payment details are valid and there are no discrepancies, processing starts within two weeks. Payout is estimated within 3–4 weeks of that email by bank transfer. Check <a href="https://affiliate.shopee.sg/payment/billing" target="_blank" rel="noopener noreferrer">Payment &amp; Billing</a> in the Affiliate Portal for updates.</p>
+      </details>
+      <details data-dashboard-only hidden>
+        <summary>When will my cross-posting bonus be paid?</summary>
+        <p>Any eligible bonus balance carries over until you complete your 30 qualifying TikTok videos and the next S$600 reward is due. Check the cross-posting bonus card for your remaining balance.</p>
+      </details>
+      <details>
+        <summary>Can I earn commissions or have my videos ad-boosted?</summary>
+        <p>Qualifying orders can earn affiliate commissions. Add <strong>AFFTTO</strong> under <strong>Sub ID 1</strong> when you create your affiliate link. Videos can be boosted after an internal quality review. Once boosted, they can’t be de-boosted on request.</p>
       </details>
       <details id="help">
         <summary>Need help?</summary>
@@ -666,7 +723,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
     function updateHeroMotion() {
       motionFrame = 0;
       const narrow = window.innerWidth <= 720;
-      const fraction = reducedMotion.matches ? 0 : Math.max(0, Math.min(1, window.scrollY / hero.offsetHeight));
+      const fraction = reducedMotion.matches || !hero.offsetHeight ? 0 : Math.max(0, Math.min(1, window.scrollY / hero.offsetHeight));
       hero.style.setProperty("--art-shift", `${(fraction * (narrow ? 22 : 57)).toFixed(1)}px`);
       hero.style.setProperty("--orbit-shift", `${(-fraction * (narrow ? 15 : 34)).toFixed(1)}px`);
     }
@@ -681,7 +738,9 @@ section[id], details[id] { scroll-margin-top: 82px; }
     queueHeroMotion();
 
     const lookup = document.querySelector("#lookup");
+    const homeHero = document.querySelector("#home-hero");
     const dashboard = document.querySelector("#dashboard");
+    const greeting = document.querySelector("#dashboard-greeting");
     const homeGuide = document.querySelector("#home-guide");
     const form = document.querySelector("#lookup-form");
     const affiliateId = document.querySelector("#affiliate-id");
@@ -704,6 +763,22 @@ section[id], details[id] { scroll-margin-top: 82px; }
     }
     const unavailableNotice = document.querySelector("#cross-posts-unavailable");
     const crossPostPaymentStatus = document.querySelector("#cross-post-payment-status");
+    const programmeDetails = document.querySelector("#programme-details");
+    const faqHeading = programmeDetails.querySelector(".faq-heading");
+    const faqItems = programmeDetails.querySelectorAll("details");
+    const detailsNav = document.querySelector("#details-nav");
+
+    function setDashboardFAQ(show) {
+      programmeDetails.classList.toggle("dashboard-faq", show);
+      programmeDetails.setAttribute("aria-label", show ? "Frequently asked questions" : "Programme details");
+      detailsNav.textContent = show ? "FAQ" : "Programme details";
+      faqHeading.hidden = !show;
+      for (const item of faqItems) {
+        if (item.hasAttribute("data-dashboard-only")) item.hidden = !show;
+        item.open = show;
+        if (show) delete item.dataset.scrollReveal;
+      }
+    }
 
     function clearError() {
       error.hidden = true;
@@ -725,7 +800,9 @@ section[id], details[id] { scroll-margin-top: 82px; }
       clearError();
       tiktokUpdated.textContent = lastUpdated || "Unavailable";
       document.querySelector("#display-id").textContent = id;
-      document.querySelector("#cycle").textContent = `Cycle ${progress.cycle}`;
+      const name = typeof progress.creatorName === "string" ? progress.creatorName.trim() : "";
+      greeting.textContent = name ? `Hey ${name}${name.endsWith(".") ? "" : "."}` : "Welcome back.";
+      document.querySelector("#cycle").textContent = progress.cycle;
       document.querySelector("#posts").textContent = progress.posts;
       document.querySelector("#posts-left").textContent = progress.postsLeft;
 
@@ -770,10 +847,14 @@ section[id], details[id] { scroll-margin-top: 82px; }
       document.querySelector("#instagram-count").textContent = hasInstagram ? counts.instagram : "";
       document.querySelector("#facebook-count").textContent = hasFacebook ? counts.facebook : "";
 
+      homeHero.hidden = true;
       lookup.hidden = true;
       homeGuide.hidden = true;
       dashboard.hidden = false;
-      document.querySelector("#video-title").focus();
+      setDashboardFAQ(true);
+      updateHeroMotion();
+      greeting.focus({preventScroll: true});
+      window.scrollTo({top: 0, behavior: "instant"});
     }
 
     function finishLookup() {
@@ -830,6 +911,9 @@ section[id], details[id] { scroll-margin-top: 82px; }
       latestCrossPostPayout.textContent = "";
       remainingCrossPostPayout.textContent = "";
       crossPostPaymentStatus.textContent = "";
+      greeting.textContent = "";
+      setDashboardFAQ(false);
+      homeHero.hidden = false;
       lookup.hidden = false;
       homeGuide.hidden = false;
       form.reset();
@@ -849,9 +933,8 @@ section[id], details[id] { scroll-margin-top: 82px; }
 (() => {
   const nav = document.querySelector('.topbar');
   const button = document.querySelector('#lookup-submit');
-  const card = document.querySelector('.programme-card');
   const magneticTarget = document.querySelector('.magnetic-target');
-  const tiltTarget = document.querySelector('.programme-tilt-target');
+  const tiltTargets = document.querySelectorAll('.programme-tilt-target');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (value) => Math.max(-1, Math.min(1, value));
 
@@ -867,7 +950,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
     button.style.removeProperty('--magnetic-y');
   }
 
-  function resetCard() {
+  function resetCard(card) {
     card.removeAttribute('data-tilt');
     for (const key of ['--tilt-x','--tilt-y','--lift','--spot-x','--spot-y']) card.style.removeProperty(key);
   }
@@ -875,7 +958,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
   window.addEventListener('scroll', updateNav, { passive: true });
   reduceMotion.addEventListener('change', () => {
     resetButton();
-    resetCard();
+    tiltTargets.forEach((target) => resetCard(target.firstElementChild));
     updateNav();
   });
   updateNav();
@@ -892,19 +975,24 @@ section[id], details[id] { scroll-margin-top: 82px; }
   magneticTarget.addEventListener('pointerleave', resetButton);
   button.addEventListener('blur', resetButton);
 
-  tiltTarget.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
-    const rect = tiltTarget.getBoundingClientRect();
-    const x = clamp((event.clientX - rect.left - rect.width / 2) / (rect.width / 2));
-    const y = clamp((event.clientY - rect.top - rect.height / 2) / (rect.height / 2));
-    card.style.setProperty('--tilt-x', `${-y * 6}deg`);
-    card.style.setProperty('--tilt-y', `${x * 7}deg`);
-    card.style.setProperty('--lift', '-3px');
-    card.style.setProperty('--spot-x', `${50 + x * 50}%`);
-    card.style.setProperty('--spot-y', `${50 + y * 50}%`);
-    card.setAttribute('data-tilt', '');
-  });
-  tiltTarget.addEventListener('pointerleave', resetCard);
+  for (const tiltTarget of tiltTargets) {
+    const card = tiltTarget.firstElementChild;
+    tiltTarget.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
+      const rect = tiltTarget.getBoundingClientRect();
+      const x = clamp((event.clientX - rect.left - rect.width / 2) / (rect.width / 2));
+      const y = clamp((event.clientY - rect.top - rect.height / 2) / (rect.height / 2));
+      card.style.setProperty('--tilt-x', `${-y * 6}deg`);
+      card.style.setProperty('--tilt-y', `${x * 7}deg`);
+      card.style.setProperty('--lift', '-3px');
+      card.style.setProperty('--spot-x', `${50 + x * 50}%`);
+      card.style.setProperty('--spot-y', `${50 + y * 50}%`);
+      card.setAttribute('data-tilt', '');
+    });
+    const reset = () => resetCard(card);
+    tiltTarget.addEventListener('pointerleave', reset);
+    tiltTarget.addEventListener('pointercancel', reset);
+  }
 
 })();
   </script>
