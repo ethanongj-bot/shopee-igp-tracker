@@ -474,7 +474,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
     .tracker-features li{padding:13px 14px;background:#fff8f3;border:1px solid #f0e2da;border-top:2px solid #eda68f;border-radius:12px}
     .tracker-features h3{font-size:14px;font-weight:800}
     .tracker-features p{margin-top:4px;color:var(--muted);font-size:13px}
-    .dashboard-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;margin-bottom:16px;padding:25px 28px;border-radius:20px;color:#fff8f4;background:radial-gradient(ellipse at 90% 0%,#512b44,transparent 62%),#282033}
+    .dashboard-header{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:20px;margin-bottom:16px;padding:25px 28px;border-radius:20px;color:#fff8f4;background:radial-gradient(ellipse at 90% 0%,#512b44,transparent 62%),#282033}
     .dashboard-eyebrow{margin-bottom:4px;color:#ffad90;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
     .dashboard-header h1{font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-.05em;overflow-wrap:anywhere}
     .dashboard-header h1:focus-visible{outline-color:#ffad90}
@@ -482,6 +482,14 @@ section[id], details[id] { scroll-margin-top: 82px; }
     .dashboard-header .account-id{color:#dfd1e0;overflow-wrap:anywhere}
     .dashboard-header .account-id strong{color:#fff8f4}
     .dashboard-header .text-button{color:#ffc1ad}
+    .current-cycle-chip{font-size:13px;padding:6px 12px}
+    .participation-status{margin-top:16px;padding:16px 18px;border:1px solid #ead6ca;border-radius:12px;background:#fff8f1}
+    .participation-status h3{font-size:17px;line-height:1.3;color:#593525}
+    .participation-total{display:flex;align-items:baseline;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}
+    .participation-total strong{font:750 38px/1 var(--display);color:var(--ink);letter-spacing:-.05em}
+    .participation-explanation{margin-top:10px;color:var(--muted);font-size:13px}
+    .payment-unknown{margin-top:14px;padding:10px 12px;border-radius:9px;background:#f1edf2;color:#584f5d;font-size:13px}
+    .payment-unknown strong{color:var(--ink)}
     .cycle-mark{display:grid;justify-items:center;align-content:center;gap:1px;min-width:120px;padding:11px 15px;border:1px solid #bf7e796f;border-radius:14px;background:#bc6c6c22;color:#ffbb9f}
     .cycle-mark span{font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
     .cycle-mark strong{font:760 clamp(45px,6vw,69px)/.97 var(--display);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
@@ -599,7 +607,6 @@ section[id], details[id] { scroll-margin-top: 82px; }
             <button class="text-button" type="button" id="switch-id">New lookup <span aria-hidden="true">↗</span></button>
           </div>
         </div>
-        <div class="cycle-mark"><span>Current cycle number</span><strong id="cycle"></strong></div>
       </header>
 
       <section class="payment-alert" id="payment-due" aria-labelledby="payment-title" hidden>
@@ -617,17 +624,24 @@ section[id], details[id] { scroll-margin-top: 82px; }
       <section class="card progress-card" aria-labelledby="video-title">
         <div class="card-heading">
           <h2 id="video-title">TikTok videos</h2>
+          <span class="chip neutral current-cycle-chip" id="cycle"></span>
         </div>
         <p class="section-freshness"><i class="freshness-clock" aria-hidden="true"></i><span>TikTok last updated</span><strong id="tiktok-updated"></strong></p>
-        <div class="progress-overview">
+        <div class="participation-status" id="cycle-ineligible" hidden>
+          <h3>Not eligible for a new cycle</h3>
+          <p class="participation-total"><strong id="total-valid-posts"></strong><span>total valid posts across all cycles</span></p>
+          <p class="participation-explanation">For details about your programme status, contact the programme team.</p>
+          <p class="payment-unknown"><strong>Payment status unavailable.</strong> Contact the programme team to confirm any payout.</p>
+        </div>
+        <div class="progress-overview" id="cycle-overview">
           <div class="big-number"><strong id="posts"></strong><span>posts this cycle</span></div>
           <p class="progress-remaining"><strong id="posts-left"></strong> posts left</p>
         </div>
         <div class="progress-track" id="progress-track" role="progressbar" aria-label="TikTok posts this cycle" aria-valuemin="0">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
-        <div class="progress-meta">
-          <div class="cycle-deadline"><i class="calendar" aria-hidden="true"></i><span>Cycle deadline <strong><time id="cycle-deadline"></time></strong></span></div>
+        <div class="progress-meta" id="cycle-meta">
+          <div class="cycle-deadline"><i class="calendar" aria-hidden="true"></i><span><span id="deadline-label">Cycle deadline</span> <strong><time id="cycle-deadline"></time></strong></span></div>
           <span class="payment-neutral" id="payment-not-due">No payment due</span>
           <a class="inline-link" href="https://www.tiktok.com/t/ZS9kLRyDDpAmS-RF1xp/#linkSource=DirectLink" target="_blank" rel="noopener noreferrer">Open TikTok One <span aria-hidden="true">↗</span></a>
         </div>
@@ -796,13 +810,28 @@ section[id], details[id] { scroll-margin-top: 82px; }
       }
     }
 
+    function ordinal(number) {
+      const lastTwo = number % 100;
+      const suffix = lastTwo >= 11 && lastTwo <= 13 ? "th" : ({1: "st", 2: "nd", 3: "rd"}[number % 10] || "th");
+      return `${number}${suffix}`;
+    }
+
     function showProgress(id, progress, lastUpdated) {
       clearError();
       tiktokUpdated.textContent = lastUpdated || "Unavailable";
       document.querySelector("#display-id").textContent = id;
       const name = typeof progress.creatorName === "string" ? progress.creatorName.trim() : "";
       greeting.textContent = name ? `Hey ${name}${name.endsWith(".") ? "" : "."}` : "Welcome back.";
-      document.querySelector("#cycle").textContent = progress.cycle;
+      const currentCycle = Number(progress.cycle);
+      const hasValidCycle = Number.isSafeInteger(currentCycle) && currentCycle > 0;
+      const noNewCycle = progress.notEligibleNextCycle === true;
+      document.querySelector("#cycle").textContent = hasValidCycle ? `Current cycle ${currentCycle}` : "Current cycle";
+      document.querySelector("#cycle").hidden = noNewCycle;
+      document.querySelector("#cycle-ineligible").hidden = !noNewCycle;
+      document.querySelector("#cycle-overview").hidden = noNewCycle;
+      document.querySelector("#cycle-meta").hidden = noNewCycle;
+      document.querySelector("#total-valid-posts").textContent = Number.isSafeInteger(progress.totalValidPosts) && progress.totalValidPosts >= 0 ? progress.totalValidPosts : "Not available";
+      document.querySelector("#deadline-label").textContent = hasValidCycle ? `${ordinal(currentCycle)} cycle deadline` : "Cycle deadline";
       document.querySelector("#posts").textContent = progress.posts;
       document.querySelector("#posts-left").textContent = progress.postsLeft;
 
@@ -814,17 +843,16 @@ section[id], details[id] { scroll-margin-top: 82px; }
       });
 
       const goal = progress.posts + progress.postsLeft;
-      track.hidden = goal === 0;
+      track.hidden = noNewCycle || goal === 0;
       if (goal > 0) {
         track.setAttribute("aria-valuemax", goal);
         track.setAttribute("aria-valuenow", progress.posts);
         document.querySelector("#progress-fill").style.width = `${100 * progress.posts / goal}%`;
       }
 
-      const currentCycle = Number(progress.cycle);
       document.querySelector("#payment-title").textContent = Number.isSafeInteger(currentCycle) && currentCycle > 1
         ? `Payment Due - Cycle ${currentCycle - 1}` : "Payment Due";
-      document.querySelector("#payment-due").hidden = !progress.paymentDue;
+      document.querySelector("#payment-due").hidden = noNewCycle || !progress.paymentDue;
       document.querySelector("#payment-not-due").hidden = progress.paymentDue;
 
       const bonus = document.querySelector("#cross-posts");
@@ -839,7 +867,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
       latestCrossPostPayout.textContent = bonus.hidden ? "" : formatPayout(counts.latestPayout);
       remainingCrossPostPayout.textContent = bonus.hidden ? "" : formatPayout(counts.remainingPayout);
       crossPostPaymentStatus.textContent = "";
-      if (!bonus.hidden && Number.isFinite(counts.remainingPayout)) {
+      if (!noNewCycle && !bonus.hidden && Number.isFinite(counts.remainingPayout)) {
         if (counts.paymentDue) {
           crossPostPaymentStatus.textContent = "Cross-post payment due.";
         } else if (counts.remainingPayout > 0 && counts.paymentDue === false) {
