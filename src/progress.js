@@ -1,6 +1,6 @@
 const trackerFields = [
   [0, "Affiliate ID"], [4, "Email"], [6, "Total Valid Posts"], [7, "Cycle No."], [9, "Deadline"],
-  [10, "Posts in Cycle"], [11, "Posts Left"], [13, "Payment?"],
+  [10, "Posts in Cycle"], [11, "Posts Left"], [13, "Payment?"], [14, "Eligible for new cycle?"],
   [19, "Instagram Cross-Post"], [20, "Facebook Cross-Post"],
   [23, "Latest Total Cross-Post Payout ($)"]
 ];
@@ -126,6 +126,8 @@ export async function lookupProgress(sheets, { id, address }) {
     lastUpdated: lastUpdated.status === "fulfilled" ? cell(lastUpdated.value) : "",
     progress: {
       creatorName: cell(match[1]), // The tracker range starts at B, so C is index 1.
+      notEligibleNextCycle: cell(match[14]).toLowerCase() === "no",
+      totalValidPosts: postCount(match[6]),
       cycle, deadline, posts, postsLeft,
       paymentDue,
       crossPosts: crossPosts.status === "fulfilled" ? crossPosts.value : null,
