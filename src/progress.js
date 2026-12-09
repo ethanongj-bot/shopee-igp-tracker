@@ -125,6 +125,7 @@ export async function lookupProgress(sheets, { id, address }) {
     status: "ok",
     lastUpdated: lastUpdated.status === "fulfilled" ? cell(lastUpdated.value) : "",
     progress: {
+      creatorName: cell(match[1]), // The tracker range starts at B, so C is index 1.
       cycle, deadline, posts, postsLeft,
       paymentDue,
       crossPosts: crossPosts.status === "fulfilled" ? crossPosts.value : null,
