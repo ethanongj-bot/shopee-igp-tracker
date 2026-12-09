@@ -410,14 +410,53 @@
   font-size: calc(23px - 4px * var(--collapse));
 }
 section[id], details[id] { scroll-margin-top: 82px; }
-.magnetic-target { position: relative; display: grid; min-width: 0; }
+.lookup-submit-wrap { display: grid; min-width: 0; }
 #lookup-submit {
-  transform: translate(var(--magnetic-x, 0px), var(--magnetic-y, 0px));
-  transition: transform 180ms cubic-bezier(.2,.82,.28,1), background 180ms, box-shadow 180ms;
+  position: relative;
+  transition: transform 300ms ease, background 250ms ease, box-shadow 300ms ease;
 }
-#lookup-submit span { transition: transform 180ms ease; }
-#lookup-submit[data-magnetic] { background: #4a2c50; box-shadow: 0 7px 17px #42244835; }
-#lookup-submit[data-magnetic] span { transform: translateX(3px); }
+.lookup-submit-outline {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.lookup-submit-outline rect {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  fill: none;
+  stroke: #df4b28;
+  stroke-width: 2px;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0s 180ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lookup-submit-wrap:hover #lookup-submit:not(:disabled) {
+    transform: scale(1.035);
+    background: #4a2c50;
+    box-shadow: 0 8px 18px #42244850;
+  }
+  .lookup-submit-wrap:hover #lookup-submit:not(:disabled) .lookup-submit-outline { opacity: 1; }
+  .lookup-submit-wrap:hover #lookup-submit:not(:disabled) .lookup-submit-outline rect {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 900ms ease-in-out;
+  }
+}
+.lookup-form-highlight input {
+  outline: 2px solid #d84632;
+  outline-offset: 2px;
+  animation: lookup-field-pulse 1400ms ease-out both;
+}
+@keyframes lookup-field-pulse {
+  from { box-shadow: 0 0 0 0 #f2695366; }
+  40% { box-shadow: 0 0 0 6px #f2695340; }
+  to { box-shadow: 0 0 0 8px #f2695300; }
+}
 .programme-tilt-target { display: grid; min-width: 0; perspective: 800px; }
 .programme-tilt-target > .card {
   position: relative;
@@ -446,7 +485,10 @@ section[id], details[id] { scroll-margin-top: 82px; }
   }
 }
 @media(prefers-reduced-motion: reduce) {
-  #lookup-submit, #lookup-submit span, .programme-tilt-target > .card, .programme-tilt-target > .card::after { transition: none; }
+  #lookup-submit, .lookup-submit-outline, .lookup-submit-wrap:hover #lookup-submit:not(:disabled) .lookup-submit-outline rect,
+  .lookup-submit-outline rect, .programme-tilt-target > .card, .programme-tilt-target > .card::after { transition: none; }
+  .lookup-submit-wrap:hover #lookup-submit:not(:disabled) { transform: none; }
+  .lookup-form-highlight input { animation: none; }
 }
 
     /* Hero tilt and scroll reveal */
@@ -561,8 +603,8 @@ section[id], details[id] { scroll-margin-top: 82px; }
     <section id="progress" aria-label="My progress">
     <div class="intro-grid" id="lookup">
       <section class="lookup card" aria-labelledby="lookup-title">
-        <h2 id="lookup-title">Check your progress</h2>
-        <p>Enter your Shopee Affiliate ID and the email you used to join the programme.</p>
+        <h2 id="lookup-title" tabindex="-1">Check your progress</h2>
+        <p>Enter your Shopee Affiliate ID and the email you used to join the programme (aka the one that you receive your IGP emails!)</p>
         <form id="lookup-form" method="post" action="/api/progress">
           <div class="lookup-row">
             <div>
@@ -573,7 +615,12 @@ section[id], details[id] { scroll-margin-top: 82px; }
               <label for="affiliate-email">Email address</label>
               <input id="affiliate-email" name="affiliate-email" type="email" autocomplete="email" aria-describedby="error" placeholder="you@example.com" maxlength="254" required>
             </div>
-            <div class="magnetic-target"><button class="primary-button" id="lookup-submit" type="submit">Check progress <span aria-hidden="true">→</span></button></div>
+            <div class="lookup-submit-wrap">
+              <button class="primary-button" id="lookup-submit" type="submit">
+                Check Progress <span aria-hidden="true">→</span>
+                <svg class="lookup-submit-outline" aria-hidden="true" focusable="false"><rect x="1" y="1" rx="13" pathLength="100"/></svg>
+              </button>
+            </div>
           </div>
           <p class="error" id="error" role="status" hidden></p>
         </form>
@@ -955,20 +1002,32 @@ section[id], details[id] { scroll-margin-top: 82px; }
       affiliateId.focus();
     });
 
+    let lookupHighlightTimer;
+    function highlightLookup(keyboardActivation) {
+      const focusTarget = keyboardActivation || !window.matchMedia("(pointer: coarse)").matches
+        ? affiliateId : document.querySelector("#lookup-title");
+      focusTarget.focus({preventScroll: true});
+      window.clearTimeout(lookupHighlightTimer);
+      form.classList.remove("lookup-form-highlight");
+      // Flush the style change so a second click can restart the pulse.
+      void form.offsetWidth;
+      form.classList.add("lookup-form-highlight");
+      lookupHighlightTimer = window.setTimeout(() => form.classList.remove("lookup-form-highlight"), 1400);
+    }
+
     document.querySelectorAll('a[href^="#"]').forEach((link) => {
       link.addEventListener("click", (event) => {
         event.preventDefault();
         const section = document.querySelector(link.getAttribute("href"));
         if (section.tagName === "DETAILS") section.open = true;
         section.scrollIntoView();
+        if (link.classList.contains("hero-cta")) highlightLookup(event.detail === 0);
       });
     });
   </script>
   <script>
 (() => {
   const nav = document.querySelector('.topbar');
-  const button = document.querySelector('#lookup-submit');
-  const magneticTarget = document.querySelector('.magnetic-target');
   const tiltTargets = document.querySelectorAll('.programme-tilt-target');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (value) => Math.max(-1, Math.min(1, value));
@@ -979,12 +1038,6 @@ section[id], details[id] { scroll-margin-top: 82px; }
     nav.style.setProperty('--collapse', collapse);
   }
 
-  function resetButton() {
-    button.removeAttribute('data-magnetic');
-    button.style.removeProperty('--magnetic-x');
-    button.style.removeProperty('--magnetic-y');
-  }
-
   function resetCard(card) {
     card.removeAttribute('data-tilt');
     for (const key of ['--tilt-x','--tilt-y','--lift','--spot-x','--spot-y']) card.style.removeProperty(key);
@@ -992,34 +1045,23 @@ section[id], details[id] { scroll-margin-top: 82px; }
 
   window.addEventListener('scroll', updateNav, { passive: true });
   reduceMotion.addEventListener('change', () => {
-    resetButton();
     tiltTargets.forEach((target) => resetCard(target.firstElementChild));
     updateNav();
   });
   updateNav();
 
-  magneticTarget.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || reduceMotion.matches || button.disabled) return;
-    const rect = magneticTarget.getBoundingClientRect();
-    const x = clamp((event.clientX - rect.left - rect.width / 2) / (rect.width / 2));
-    const y = clamp((event.clientY - rect.top - rect.height / 2) / (rect.height / 2));
-    button.style.setProperty('--magnetic-x', `${x * 10}px`);
-    button.style.setProperty('--magnetic-y', `${y * 6}px`);
-    button.setAttribute('data-magnetic', '');
-  });
-  magneticTarget.addEventListener('pointerleave', resetButton);
-  button.addEventListener('blur', resetButton);
-
   for (const tiltTarget of tiltTargets) {
     const card = tiltTarget.firstElementChild;
+    // The wider dashboard card needs a smaller rotation to keep its edges steady.
+    const isDashboardGuide = tiltTarget.id === 'home-guide';
     tiltTarget.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
       const rect = tiltTarget.getBoundingClientRect();
       const x = clamp((event.clientX - rect.left - rect.width / 2) / (rect.width / 2));
       const y = clamp((event.clientY - rect.top - rect.height / 2) / (rect.height / 2));
-      card.style.setProperty('--tilt-x', `${-y * 6}deg`);
-      card.style.setProperty('--tilt-y', `${x * 7}deg`);
-      card.style.setProperty('--lift', '-3px');
+      card.style.setProperty('--tilt-x', `${-y * (isDashboardGuide ? 1.4 : 6)}deg`);
+      card.style.setProperty('--tilt-y', `${x * (isDashboardGuide ? .9 : 7)}deg`);
+      card.style.setProperty('--lift', isDashboardGuide ? '-1px' : '-3px');
       card.style.setProperty('--spot-x', `${50 + x * 50}%`);
       card.style.setProperty('--spot-y', `${50 + y * 50}%`);
       card.setAttribute('data-tilt', '');
