@@ -599,13 +599,13 @@ section[id], details[id] { scroll-margin-top: 82px; }
             <button class="text-button" type="button" id="switch-id">New lookup <span aria-hidden="true">↗</span></button>
           </div>
         </div>
-        <div class="cycle-mark"><span>Cycle number</span><strong id="cycle"></strong></div>
+        <div class="cycle-mark"><span>Current cycle number</span><strong id="cycle"></strong></div>
       </header>
 
       <section class="payment-alert" id="payment-due" aria-labelledby="payment-title" hidden>
         <span class="alert-mark" aria-hidden="true">!</span>
         <div class="payment-copy">
-          <h2 id="payment-title">Payment due</h2>
+          <h2 id="payment-title">Payment Due</h2>
           <p>Look out for your confirmation email the following Tuesday. Please check that your bank details are up to date.</p>
           <details><summary>Find Payment Settings in the Shopee app</summary>
             <p>Go to Me → Share &amp; Get Cash → Account → Settings → Payment Settings.</p>
@@ -655,8 +655,8 @@ section[id], details[id] { scroll-margin-top: 82px; }
         </div>
         <p class="cross-post-count-note"><strong>Don't see the correct number of cross-posts?</strong> Ensure that all cross-posted videos have the product banner + &ldquo;Commissions Eligible&rdquo; subtext. Our tracker only counts those that do!</p>
         <dl class="cross-post-payouts" aria-label="Cross-post payout amounts">
-          <div><dt>Latest total cross-post payout</dt><dd id="latest-cross-post-payout"></dd></div>
-          <div><dt>Remaining cross-post payout</dt><dd id="remaining-cross-post-payout"></dd></div>
+          <div><dt>Paid so far</dt><dd id="latest-cross-post-payout"></dd></div>
+          <div><dt>Pending payout</dt><dd id="remaining-cross-post-payout"></dd></div>
         </dl>
         <p class="cross-post-terms"><strong id="cross-post-payment-status"></strong> Cross-post bonuses follow the S$600 TikTok payout schedule.</p>
         <div class="bonus-footer">
@@ -775,7 +775,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
       faqHeading.hidden = !show;
       for (const item of faqItems) {
         if (item.hasAttribute("data-dashboard-only")) item.hidden = !show;
-        item.open = show;
+        item.open = false;
         if (show) delete item.dataset.scrollReveal;
       }
     }
@@ -821,6 +821,9 @@ section[id], details[id] { scroll-margin-top: 82px; }
         document.querySelector("#progress-fill").style.width = `${100 * progress.posts / goal}%`;
       }
 
+      const currentCycle = Number(progress.cycle);
+      document.querySelector("#payment-title").textContent = Number.isSafeInteger(currentCycle) && currentCycle > 1
+        ? `Payment Due - Cycle ${currentCycle - 1}` : "Payment Due";
       document.querySelector("#payment-due").hidden = !progress.paymentDue;
       document.querySelector("#payment-not-due").hidden = progress.paymentDue;
 
