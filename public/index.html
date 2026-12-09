@@ -464,18 +464,24 @@ section[id], details[id] { scroll-margin-top: 82px; }
   transform: translateY(var(--lift, 0px)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 200ms cubic-bezier(.2,.8,.3,1), box-shadow 200ms ease;
 }
-.programme-tilt-target > .card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  z-index: -1;
-  background: radial-gradient(ellipse at var(--spot-x, 50%) var(--spot-y, 50%), #fffaf4 0%, #fffaf400 66%);
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
 .programme-tilt-target > .card[data-tilt] { box-shadow: 0 16px 29px -13px #a7513148; }
-.programme-tilt-target > .card[data-tilt]::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lookup.card { position: relative; isolation: isolate; }
+  .lookup.card::after, .programme-tilt-target > .card::after, .hero .hero-spotlight {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle 68px at var(--spot-x, 50%) var(--spot-y, 50%), var(--spot-tint, #f189600d), transparent 100%);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+  .hero .hero-spotlight { --spot-tint: #f9a17516; }
+  .lookup.card[data-spotlight]::after, .programme-tilt-target > .card[data-spotlight]::after,
+  .hero[data-spotlight] .hero-spotlight { opacity: 1; }
+}
 @media (max-width: 720px) {
   .topbar { height: 64px; }
   .topbar .topbar-inner {
@@ -500,11 +506,18 @@ section[id], details[id] { scroll-margin-top: 82px; }
     }
     @media (prefers-reduced-motion: no-preference) {
       [data-scroll-reveal] {
-        transition: opacity 380ms ease-out, translate 380ms ease-out;
+        transition: opacity 480ms ease-out, translate 480ms cubic-bezier(.2,.7,.3,1);
       }
       [data-scroll-reveal="pending"]:not(:focus-within) {
-        opacity: 0;
-        translate: 0 12px;
+        opacity: .72;
+        translate: 0 6px;
+      }
+      .hero-content[data-text-reveal] > :is(h1, p) {
+        animation: hero-text-appear 520ms ease-out;
+      }
+      @keyframes hero-text-appear {
+        from { opacity: .86; translate: 0 4px; }
+        to { opacity: 1; translate: 0 0; }
       }
     }
     /* Member home and creator dashboard */
@@ -578,6 +591,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
   <main class="shell">
     <div class="hero-tilt-target" id="home-hero">
     <section class="hero" aria-labelledby="page-title">
+      <div class="hero-spotlight" aria-hidden="true"></div>
       <div class="hero-content">
         <div class="hero-brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAllBMVEUAAADvUCjvTi7tTS3uTS7uTS3uTS3uTC7tTS3vUCDuTS3vTi7sTS3uTS3vUCrqSirtTSztTSvuTCzuTCzsTC3vUDDvUDDvQDDsTC3tTCztTCzvTC3rTCzuTi7tTizuTSzuTC3tSyvtTSvsTSruTS3vTi7sSi3vTCznUCjqUCrtTC3vUDDrTCzvTS3tTS7vSirvTS3vTC5YNyRoAAAAMnRSTlMAIG+f3+//z68Qv19g3zAwr5+/z1AQIBCgkIBQQM+Av79wcGCwf2BAIDCgMJCfcDBPfytKD8EAAAMHSURBVHgB1diFdqxADIDhzNIETQUWtlB3t/d/uduhOgeYcDfTK9/xCj8eAOYzi2gDiTBOFgaCSxcZfRPnEFaB5CIOmTAZjcgMBLLJNIq3IIicPvH2zk5Z0accAljSu2pRQ68pOGDBIPXQWdZHAtV7yTD1yhocTUI9XoHOLvVaGOiol4DK3vvyPe190GCyGEYdvP9SoSALGxjVoPpMisk6hAkdWZniEhb2QY3Ko7Ar7YKOrFZ5iBuYVJOFsCZD1hF4HJNlVHehE/A4JesM1tPKh3BTPAjy9oNPTda55irgGecBa06iasZKIIguNkZQb8MLJ/8mWrn3nPBO3CsyvM45nX94Cy7pB5z9ycCSghrO0qv/PtDQDzD/fQC+oxnKdnn96mZ/cVuFD2DnPOY2hdhAJ4DkVw4n/80tefHg1u9xCGPuWB1wl59e3UdJdL+4SuGdbyOOBoNpUgtWeoH0IcsNWLuzA8fCtg7eBDEy7pxSBPJ++SMvyobJ48EJ3AqnW8rkpwicrzm0OyngTL5jbaATBhP+g4Ez9ylZ+MNjbeBSuMw6xUCTAgyvalYGltJfNqwICFM/g7UKZnaAHqHXaQIN+eTvf3TLNN9KCrjb8G55izQTCAHXBXyoi3KdAJCAc7Dm7yoeBORE6n5S0waGOHqa/1JUgYtpFn4fxvKFceQJ+MWfjU4R8IuMXDgHEKe+fNq2/pGsCFBshJtsC65bmu37F9l9YWKKAfEmi7qAfMO/lV7DFR8TMu8wP9MHaOWbtc8BAsYX2AfXpX4LggfYu+VPswO87XvvOZZGsjz196EbDzcAUJM6cDhxZ8Y7/2M9wLyhzBMTjO/AYnUADbxxZj12NVgvNAUHAfmRpSluSyTiqt2vxQdOHn4jnpQYGHeFwkh20DS8GE0spInpIh+Mngarn9HvBZj8+H4v/Vr6RUZ+53JgBGZJ9CpGEj3IAZ1h4JiC6v58IAn/ZdzVkoI8MYN/H29AvldoVDB0SwHlMNRg+KvAdROsUNUwqmEKoq1hSlEi6SC3+/DdL7MYp0Fnw6xVAAAAAElFTkSuQmCC" alt="" width="24" height="24"><span>Shopee Affiliates</span></div>
         <h1 id="page-title">Your TikTok <span>IGP Progress.</span></h1>
@@ -1020,7 +1034,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
         event.preventDefault();
         const section = document.querySelector(link.getAttribute("href"));
         if (section.tagName === "DETAILS") section.open = true;
-        section.scrollIntoView();
+        section.scrollIntoView({behavior: reducedMotion.matches ? "instant" : "smooth", block: "start"});
         if (link.classList.contains("hero-cta")) highlightLookup(event.detail === 0);
       });
     });
@@ -1040,7 +1054,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
 
   function resetCard(card) {
     card.removeAttribute('data-tilt');
-    for (const key of ['--tilt-x','--tilt-y','--lift','--spot-x','--spot-y']) card.style.removeProperty(key);
+    for (const key of ['--tilt-x','--tilt-y','--lift']) card.style.removeProperty(key);
   }
 
   window.addEventListener('scroll', updateNav, { passive: true });
@@ -1062,8 +1076,6 @@ section[id], details[id] { scroll-margin-top: 82px; }
       card.style.setProperty('--tilt-x', `${-y * (isDashboardGuide ? 1.4 : 6)}deg`);
       card.style.setProperty('--tilt-y', `${x * (isDashboardGuide ? .9 : 7)}deg`);
       card.style.setProperty('--lift', isDashboardGuide ? '-1px' : '-3px');
-      card.style.setProperty('--spot-x', `${50 + x * 50}%`);
-      card.style.setProperty('--spot-y', `${50 + y * 50}%`);
       card.setAttribute('data-tilt', '');
     });
     const reset = () => resetCard(card);
@@ -1097,11 +1109,27 @@ section[id], details[id] { scroll-margin-top: 82px; }
       heroTarget.addEventListener('pointercancel', resetHeroTilt);
       mouseMotion.addEventListener('change', resetHeroTilt);
 
+      for (const surface of document.querySelectorAll('.hero, .lookup.card, .programme-tilt-target > .card')) {
+        const resetSpotlight = () => surface.removeAttribute('data-spotlight');
+        surface.addEventListener('pointermove', (event) => {
+          if (!mouseMotion.matches || event.pointerType !== 'mouse') return;
+          const bounds = surface.getBoundingClientRect();
+          surface.style.setProperty('--spot-x', `${event.clientX - bounds.left}px`);
+          surface.style.setProperty('--spot-y', `${event.clientY - bounds.top}px`);
+          surface.setAttribute('data-spotlight', '');
+        });
+        surface.addEventListener('pointerleave', resetSpotlight);
+        surface.addEventListener('pointercancel', resetSpotlight);
+        mouseMotion.addEventListener('change', resetSpotlight);
+      }
+
       if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
-      const targets = document.querySelectorAll('.intro-grid, #home-guide > .card, .programme-details > details');
+      const targets = document.querySelectorAll('.intro-grid > *, #home-guide, .programme-details > details');
+      const heroCopy = hero.querySelector('.hero-content');
 
       function reveal(target) {
-        target.dataset.scrollReveal = 'shown';
+        if (target === heroCopy) target.dataset.textReveal = '';
+        else target.dataset.scrollReveal = 'shown';
         observer.unobserve(target);
       }
 
@@ -1109,7 +1137,8 @@ section[id], details[id] { scroll-margin-top: 82px; }
         for (const entry of entries) {
           if (entry.isIntersecting) reveal(entry.target);
         }
-      });
+      }, {rootMargin: '0px 0px -18px 0px'});
+      observer.observe(heroCopy);
 
       for (const target of targets) {
         // Leave content already on screen visible, including after scroll restoration.
@@ -1121,6 +1150,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
       reduceMotion.addEventListener('change', (event) => {
         if (!event.matches) return;
         observer.disconnect();
+        delete heroCopy.dataset.textReveal;
         for (const target of targets) delete target.dataset.scrollReveal;
       });
     })();
