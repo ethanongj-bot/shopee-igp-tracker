@@ -67,8 +67,7 @@
     .big-number{display:flex;align-items:baseline;gap:5px}
     .big-number strong{font-family:var(--display);font-size:55px;font-weight:750;line-height:1;letter-spacing:-.07em}
     .big-number span{font-size:17px;color:var(--muted);font-weight:700}
-    .progress-remaining{color:var(--muted);font-size:13px;padding-bottom:4px;text-align:right}
-    .progress-remaining strong{color:var(--ink)}
+    .progress-remaining{justify-content:flex-end;text-align:right}
     .progress-track{height:9px;margin:12px 0 16px;border-radius:99px;background:#eeeae4;overflow:hidden}
     .progress-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,#dc7359,#f6a58d)}
     .cycle-deadline{display:flex;align-items:center;gap:8px;margin-top:17px;padding:10px 12px;border-radius:10px;background:#f8f7f4;color:var(--muted);font-size:13px}
@@ -117,8 +116,11 @@
     @media(max-width:405px){
       .hero-art{right:-156px}
       .big-number span{white-space:nowrap;font-size:14px}
-      .progress-remaining{font-size:12px}
       .footer-inner{flex-direction:column;gap:3px}
+    }
+    @media(max-width:370px){
+      .progress-overview .big-number{flex-direction:column;align-items:flex-start;gap:3px}
+      .progress-overview .progress-remaining{align-items:flex-end}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
     .hero h1{font-size:clamp(40px,5vw,65px)}
@@ -537,10 +539,10 @@ section[id], details[id] { scroll-margin-top: 82px; }
     .dashboard-header .account-id{color:#dfd1e0;overflow-wrap:anywhere}
     .dashboard-header .account-id strong{color:#fff8f4}
     .dashboard-header .text-button{color:#ffc1ad}
-    .current-cycle-chip{font:800 22px/1.15 var(--display);padding:8px 16px}
+    .current-cycle-chip{font:800 19px/1.15 var(--display);padding:7px 14px;max-width:100%;white-space:normal}
     @media(max-width:480px){
-      .current-cycle-chip{font-size:18px;padding:7px 5px}
-      .progress-card .card-heading{flex-wrap:wrap;gap:6px}
+      .current-cycle-chip{font-size:15px;padding:6px 9px}
+      .progress-card .card-heading{flex-wrap:wrap;gap:6px 10px}
     }
     .participation-status{margin-top:16px;padding:16px 18px;border:1px solid #ead6ca;border-radius:12px;background:#fff8f1}
     .participation-status h3{font-size:17px;line-height:1.3;color:#593525}
@@ -700,7 +702,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
         </div>
         <div class="progress-overview" id="cycle-overview">
           <div class="big-number"><strong id="posts"></strong><span>posts this cycle</span></div>
-          <p class="progress-remaining"><strong id="posts-left"></strong> posts left</p>
+          <p class="big-number progress-remaining"><strong id="posts-left"></strong><span>posts left</span></p>
         </div>
         <div class="progress-track" id="progress-track" role="progressbar" aria-label="TikTok posts this cycle" aria-valuemin="0">
           <div class="progress-fill" id="progress-fill"></div>
@@ -751,7 +753,8 @@ section[id], details[id] { scroll-margin-top: 82px; }
       <header class="faq-heading" hidden><h2>Frequently asked questions</h2><p>Quick answers about submissions, tracking, and payouts.</p></header>
       <details>
         <summary>Which videos count?</summary>
-        <p>Submit 30 qualifying videos through the TikTok One Campaign by your cycle deadline. Check the <a href="https://drive.google.com/file/d/1qk1DYcLY8GCqD6Kr0TjpaKvhpaNOd79J/view" target="_blank" rel="noopener noreferrer">content brief</a> for what qualifies. If a video features several products, submit one main product link.</p>
+        <p id="which-videos-programme">Submit 30 qualifying videos through the TikTok One Campaign by your cycle deadline. Check the <a href="https://drive.google.com/file/d/1qk1DYcLY8GCqD6Kr0TjpaKvhpaNOd79J/view" target="_blank" rel="noopener noreferrer">content brief</a> for what qualifies. If a video features several products, submit one main product link.</p>
+        <p id="which-videos-dashboard" hidden>Videos are counted when they are submitted and pass platform review. As long as you submit your videos before your working deadline, they will count towards your cycle completion.</p>
       </details>
       <details data-dashboard-only hidden>
         <summary>How do I upload multiple videos?</summary>
@@ -852,6 +855,8 @@ section[id], details[id] { scroll-margin-top: 82px; }
       programmeDetails.setAttribute("aria-label", show ? "Frequently asked questions" : "Programme details");
       detailsNav.textContent = show ? "FAQ" : "Programme details";
       faqHeading.hidden = !show;
+      document.querySelector("#which-videos-programme").hidden = show;
+      document.querySelector("#which-videos-dashboard").hidden = !show;
       for (const item of faqItems) {
         if (item.hasAttribute("data-dashboard-only")) item.hidden = !show;
         item.open = false;
@@ -890,7 +895,7 @@ section[id], details[id] { scroll-margin-top: 82px; }
       const currentCycle = Number(progress.cycle);
       const hasValidCycle = Number.isSafeInteger(currentCycle) && currentCycle > 0;
       const noNewCycle = progress.notEligibleNextCycle === true;
-      document.querySelector("#cycle").textContent = hasValidCycle ? `Current Cycle: ${currentCycle}` : "Current Cycle";
+      document.querySelector("#cycle").textContent = hasValidCycle ? `Current Cycle Number: ${ordinal(currentCycle)} cycle` : "Current Cycle Number";
       document.querySelector("#cycle").hidden = noNewCycle;
       document.querySelector("#cycle-ineligible").hidden = !noNewCycle;
       document.querySelector("#cycle-overview").hidden = noNewCycle;
